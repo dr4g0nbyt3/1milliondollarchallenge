@@ -1,0 +1,510 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout>
+  <!-- milestone flash overlay -->
+  <div id="flash" class="pointer-events-none fixed inset-0 z-[500] bg-gold/[0.06] opacity-0 transition-opacity duration-300"></div>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-[100] flex items-center justify-between gap-4 border-b border-bord bg-panel/95 px-4 py-3 backdrop-blur md:px-7 md:py-4">
+    <div class="font-ops text-lg tracking-[2px] text-gold md:text-xl" style="text-shadow: 0 0 20px rgba(255,215,0,0.4);">
+      WAR<span class="text-neon">ROOM</span>
+    </div>
+    <div
+      id="timerDisplay"
+      class="font-mono text-xl tracking-[3px] text-neon md:text-3xl md:tracking-[4px]"
+      style="text-shadow: 0 0 12px rgba(0,255,136,0.5);"
+    >
+      24:00:00
+    </div>
+    <div class="flex items-center gap-2 md:gap-3">
+      <span class="hidden text-[0.7rem] tracking-[2px] text-dim sm:inline">LIVE</span>
+      <span class="h-[10px] w-[10px] animate-pulseDot rounded-full bg-neon" style="box-shadow: 0 0 8px #00FF88;"></span>
+    </div>
+  </header>
+
+  <!-- GOAL -->
+  <section class="relative px-4 pt-8 pb-3 text-center md:px-7 md:pt-10">
+    <div class="mb-2 font-cond text-[0.8rem] font-black tracking-[6px] text-dim">TOTAL REVENUE</div>
+    <div
+      id="totalDisplay"
+      class="font-ops leading-none text-gold animate-glowPulse"
+      style="font-size: clamp(3rem, 10vw, 7rem);"
+    >
+      $0
+    </div>
+    <div class="mt-3 text-xs tracking-[2px] text-dim md:text-sm">
+      TARGET: <span class="text-gold">$1,000,000</span> &nbsp;|&nbsp; CALEB'S 32ND BIRTHDAY CHALLENGE
+    </div>
+  </section>
+
+  <!-- PROGRESS BAR -->
+  <div class="mx-4 mt-5 h-2 overflow-hidden rounded-sm bg-bord md:mx-7">
+    <div
+      id="progressBar"
+      class="relative h-full w-0 bg-gradient-to-r from-neon to-gold transition-[width] duration-[800ms] ease-out"
+    >
+      <div class="absolute inset-y-0 right-0 w-10 animate-shimmer" style="background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5));"></div>
+    </div>
+  </div>
+  <div id="progressPct" class="px-4 pt-2 text-right text-xs tracking-[2px] text-neon md:px-7">0.00% TO GOAL</div>
+
+  <!-- TIMER CTRLS -->
+  <div class="flex flex-wrap justify-center gap-3 px-4 py-3 md:px-7">
+    <button
+      id="btnStart"
+      class="rounded-sm border border-neon px-5 py-2 font-cond text-sm font-bold tracking-[2px] text-neon transition-all hover:bg-neon/10"
+    >
+      ▶ START
+    </button>
+    <button
+      id="btnPause"
+      class="rounded-sm border border-warn px-5 py-2 font-cond text-sm font-bold tracking-[2px] text-warn transition-all hover:bg-warn/10"
+    >
+      ⏸ PAUSE
+    </button>
+    <button
+      id="btnReset"
+      class="rounded-sm border border-danger px-5 py-2 font-cond text-sm font-bold tracking-[2px] text-danger transition-all hover:bg-danger/10"
+    >
+      ↺ RESET
+    </button>
+  </div>
+
+  <!-- GRID -->
+  <div class="grid grid-cols-1 gap-4 px-4 py-4 md:px-7 lg:grid-cols-3">
+    <!-- TEAM -->
+    <div class="panel-card group relative animate-fadeInUp overflow-hidden rounded border border-bord bg-panel p-5 text-neon transition-all hover:border-neon/40 hover:shadow-[0_0_30px_rgba(0,255,136,0.08)]" style="animation-delay: 0.1s;">
+      <span class="corner-tl"></span><span class="corner-tr"></span><span class="corner-bl"></span><span class="corner-br"></span>
+      <div class="absolute inset-x-0 top-0 h-[2px] bg-neon" style="box-shadow: 0 0 10px #00FF88;"></div>
+      <div class="mb-4 font-cond text-[0.75rem] font-bold uppercase tracking-[4px] text-dim">⚡ TEAM — CLICK + TO LOG</div>
+      <div id="memberList"></div>
+    </div>
+
+    <!-- PLAYS -->
+    <div class="panel-card group relative animate-fadeInUp overflow-hidden rounded border border-bord bg-panel p-5 text-gold transition-all hover:border-gold/40 hover:shadow-[0_0_30px_rgba(255,215,0,0.08)]" style="animation-delay: 0.2s;">
+      <span class="corner-tl"></span><span class="corner-tr"></span><span class="corner-bl"></span><span class="corner-br"></span>
+      <div class="absolute inset-x-0 top-0 h-[2px] bg-gold" style="box-shadow: 0 0 10px #FFD700;"></div>
+      <div class="mb-4 font-cond text-[0.75rem] font-bold uppercase tracking-[4px] text-dim">🎯 ACTIVE PLAYS</div>
+      <div id="playList"></div>
+    </div>
+
+    <!-- LOG -->
+    <div class="panel-card group relative animate-fadeInUp overflow-hidden rounded border border-bord bg-panel p-5 text-warn transition-all hover:border-warn/40 hover:shadow-[0_0_30px_rgba(255,140,0,0.08)]" style="animation-delay: 0.3s;">
+      <span class="corner-tl"></span><span class="corner-tr"></span><span class="corner-bl"></span><span class="corner-br"></span>
+      <div class="absolute inset-x-0 top-0 h-[2px] bg-warn" style="box-shadow: 0 0 10px #FF8C00;"></div>
+      <div class="mb-4 font-cond text-[0.75rem] font-bold uppercase tracking-[4px] text-dim">📡 REVENUE LOG</div>
+      <div id="logList" class="max-h-[340px] overflow-y-auto pr-1">
+        <div class="flex gap-3 border-b border-white/[0.04] py-2 text-[0.78rem]">
+          <span class="shrink-0 whitespace-nowrap text-dim">--:--:--</span>
+          <span class="text-ink">War room initialized. Let's get it. 🔥</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM STATS -->
+  <div class="grid grid-cols-1 gap-4 px-4 pb-8 sm:grid-cols-3 md:px-7">
+    <div class="relative overflow-hidden rounded border border-bord bg-panel p-4 text-center text-warn">
+      <span class="corner-tl"></span><span class="corner-tr"></span><span class="corner-bl"></span><span class="corner-br"></span>
+      <div class="mb-1 text-[0.7rem] tracking-[3px] text-dim">NEEDED / HOUR</div>
+      <div id="perHour" class="font-ops text-2xl text-warn">$41,667</div>
+    </div>
+    <div class="relative overflow-hidden rounded border border-bord bg-panel p-4 text-center text-gold">
+      <span class="corner-tl"></span><span class="corner-tr"></span><span class="corner-bl"></span><span class="corner-br"></span>
+      <div class="mb-1 text-[0.7rem] tracking-[3px] text-dim">REMAINING</div>
+      <div id="remaining" class="font-ops text-2xl text-gold">$1,000,000</div>
+    </div>
+    <div class="relative overflow-hidden rounded border border-bord bg-panel p-4 text-center text-neon">
+      <span class="corner-tl"></span><span class="corner-tr"></span><span class="corner-bl"></span><span class="corner-br"></span>
+      <div class="mb-1 text-[0.7rem] tracking-[3px] text-dim">ACTIVE PLAYS</div>
+      <div id="activePlays" class="font-ops text-2xl text-neon">0</div>
+    </div>
+  </div>
+
+  <footer class="px-4 pb-6 text-center text-[0.65rem] tracking-[3px] text-dim md:px-7">
+    PRESS <span class="text-neon">L</span> TO LOG &nbsp;·&nbsp; <span class="text-neon">SPACE</span> START/PAUSE &nbsp;·&nbsp; <span class="text-neon">ESC</span> CLOSE
+  </footer>
+
+  <!-- MODAL -->
+  <div
+    id="modal"
+    class="fixed inset-0 z-[1000] hidden items-center justify-center bg-black/80 px-4 backdrop-blur-sm"
+  >
+    <div class="w-full max-w-sm rounded border border-gold bg-panel p-6 md:p-8" style="box-shadow: 0 0 60px rgba(255,215,0,0.15);">
+      <h3 class="mb-5 font-ops text-xl text-gold">LOG REVENUE</h3>
+
+      <label class="mt-2 mb-1 block text-[0.7rem] tracking-[2px] text-dim">TEAM MEMBER</label>
+      <select id="modalMember" class="w-full rounded-sm border border-bord bg-bg px-3 py-2 font-mono text-sm text-white outline-none transition-colors focus:border-gold"></select>
+
+      <label class="mt-4 mb-1 block text-[0.7rem] tracking-[2px] text-dim">PLAY / SOURCE</label>
+      <select id="modalPlay" class="w-full rounded-sm border border-bord bg-bg px-3 py-2 font-mono text-sm text-white outline-none transition-colors focus:border-gold"></select>
+
+      <label class="mt-4 mb-1 block text-[0.7rem] tracking-[2px] text-dim">AMOUNT ($)</label>
+      <input id="modalAmount" type="number" min="0" step="0.01" placeholder="0.00" class="w-full rounded-sm border border-bord bg-bg px-3 py-2 font-mono text-sm text-white outline-none transition-colors focus:border-gold" />
+
+      <label class="mt-4 mb-1 block text-[0.7rem] tracking-[2px] text-dim">NOTE (optional)</label>
+      <input id="modalNote" type="text" placeholder="e.g. first meme coin dump" class="w-full rounded-sm border border-bord bg-bg px-3 py-2 font-mono text-sm text-white outline-none transition-colors focus:border-gold" />
+
+      <div class="mt-6 flex gap-3">
+        <button id="btnCancel" class="flex-1 rounded-sm border border-bord bg-transparent py-3 font-cond text-base font-bold tracking-[2px] text-dim transition-all hover:border-danger hover:text-danger">CANCEL</button>
+        <button id="btnConfirm" class="flex-1 rounded-sm border-0 bg-gold py-3 font-cond text-base font-black tracking-[2px] text-black transition-all hover:bg-yellow-300">LOG IT</button>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script is:inline>
+  (() => {
+    const GOAL = 1_000_000;
+    const DURATION = 24 * 60 * 60;
+    const STORAGE_KEY = 'warroom-state-v1';
+
+    const DEFAULT_MEMBERS = [
+      { id: 'caleb',  name: 'Caleb McGennis',   role: 'Programmer / Lead',     color: '#FFD700', earned: 0 },
+      { id: 'dan',    name: 'Dan Gibson',        role: 'Sales',                 color: '#00FF88', earned: 0 },
+      { id: 'josh',   name: 'Josh Arnold',       role: 'Sales',                 color: '#00CFFF', earned: 0 },
+      { id: 'phil',   name: 'Phil Rutledge',     role: 'Try Everything',        color: '#FF8C00', earned: 0 },
+      { id: 'landen', name: 'Landen Melton',     role: 'Programmer',            color: '#A78BFA', earned: 0 },
+      { id: 'chris',  name: 'Chris Brizendine',  role: 'Manager / Discernment', color: '#F472B6', earned: 0 },
+      { id: 'sam',    name: 'Sam Myers',         role: 'Programmer',            color: '#34D399', earned: 0 },
+      { id: 'dustin', name: 'Dustin Perry',      role: 'Trading',               color: '#FCD34D', earned: 0 },
+      { id: 'colin',  name: 'Colin Webb',        role: 'Engineer (ABB)',        color: '#FB923C', earned: 0 },
+    ];
+
+    const DEFAULT_PLAYS = [
+      { id: 'forex',     name: 'Forex Scalper',         status: 'pending', earned: 0, target: 200000 },
+      { id: 'meme',      name: 'Meme Coin Launches',    status: 'pending', earned: 0, target: 300000 },
+      { id: 'content',   name: 'Content Monetization',  status: 'pending', earned: 0, target: 150000 },
+      { id: 'wholesale', name: 'Wholesale Real Estate', status: 'pending', earned: 0, target: 250000 },
+      { id: 'dropship',  name: 'Dropshipping / TikTok', status: 'pending', earned: 0, target: 100000 },
+      { id: 'other',     name: 'Other / Wild Card',     status: 'pending', earned: 0, target: 0 },
+    ];
+
+    let MEMBERS = DEFAULT_MEMBERS.map(m => ({ ...m }));
+    let PLAYS = DEFAULT_PLAYS.map(p => ({ ...p }));
+    let logEntries = [];
+    let total = 0;
+    let timeLeft = DURATION;
+    let timerInterval = null;
+    let timerRunning = false;
+    let lastDisplayTotal = 0;
+
+    // ---------- persistence ----------
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          members: MEMBERS.map(m => ({ id: m.id, earned: m.earned })),
+          plays: PLAYS.map(p => ({ id: p.id, earned: p.earned, status: p.status })),
+          log: logEntries.slice(-200),
+          timeLeft, timerRunning,
+        }));
+      } catch (e) {}
+    }
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (s.members) s.members.forEach(sm => { const m = MEMBERS.find(x => x.id === sm.id); if (m) m.earned = sm.earned || 0; });
+        if (s.plays)   s.plays.forEach(sp =>   { const p = PLAYS.find(x => x.id === sp.id);   if (p) { p.earned = sp.earned || 0; p.status = sp.status || 'pending'; } });
+        if (Array.isArray(s.log)) logEntries = s.log;
+        if (typeof s.timeLeft === 'number') timeLeft = s.timeLeft;
+      } catch (e) {}
+    }
+
+    // ---------- formatting ----------
+    function formatMoney(n) {
+      if (n >= 1_000_000) return '$' + (n / 1_000_000).toFixed(2) + 'M';
+      if (n >= 1_000)     return '$' + (n / 1_000).toFixed(1) + 'K';
+      return '$' + n.toFixed(2);
+    }
+    function formatTime(s) {
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      const pad = v => String(v).padStart(2, '0');
+      return `${pad(h)}:${pad(m)}:${pad(sec)}`;
+    }
+    function nowStr() {
+      const d = new Date();
+      const pad = v => String(v).padStart(2, '0');
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+    const escapeHtml = (str) => String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    // ---------- renders ----------
+    function renderMembers() {
+      const list = document.getElementById('memberList');
+      const sorted = [...MEMBERS].sort((a, b) => b.earned - a.earned);
+      list.innerHTML = sorted.map((m, i) => `
+        <div class="flex items-center justify-between gap-2 border-b border-white/[0.05] py-2.5 last:border-b-0">
+          <div class="flex min-w-0 items-center gap-3">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm font-ops text-base font-black text-black" style="background:${m.color}">${escapeHtml(m.name.charAt(0))}</div>
+            <div class="min-w-0">
+              <div class="truncate text-sm text-white">${i === 0 && m.earned > 0 ? '👑 ' : ''}${escapeHtml(m.name)}</div>
+              <div class="text-[0.7rem] tracking-[1px] text-dim">${escapeHtml(m.role)}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            <div class="cursor-pointer whitespace-nowrap text-right text-sm text-neon transition-colors hover:text-gold" data-log="${m.id}">${formatMoney(m.earned)}</div>
+            <button class="ml-1 cursor-pointer rounded-sm border border-bord px-2 py-[1px] font-mono text-base text-dim transition-all hover:border-neon hover:text-neon" data-log="${m.id}">+</button>
+          </div>
+        </div>
+      `).join('');
+      list.querySelectorAll('[data-log]').forEach(el => {
+        el.addEventListener('click', () => openModal(el.getAttribute('data-log')));
+      });
+    }
+
+    function renderPlays() {
+      const list = document.getElementById('playList');
+      list.innerHTML = PLAYS.map(p => {
+        const pct = p.target > 0 ? Math.min(100, (p.earned / p.target) * 100) : 0;
+        const barColor = p.status === 'active' ? '#00FF88' : p.status === 'dead' ? '#FF3B3B' : '#FF8C00';
+        const statusCls = p.status === 'active'
+          ? 'bg-neon/15 text-neon border border-neon/30'
+          : p.status === 'dead'
+            ? 'bg-danger/10 text-danger border border-danger/30'
+            : 'bg-warn/10 text-warn border border-warn/30';
+        return `
+          <div class="border-b border-white/[0.05] py-2.5 last:border-b-0">
+            <div class="mb-1.5 flex items-center justify-between">
+              <div class="text-sm text-white">${escapeHtml(p.name)}</div>
+              <div class="cursor-pointer rounded-sm px-2 py-0.5 font-cond text-[0.65rem] font-bold tracking-[2px] transition-all ${statusCls}" data-play="${p.id}">${p.status.toUpperCase()}</div>
+            </div>
+            <div class="h-[3px] overflow-hidden rounded-sm bg-bord">
+              <div class="h-full rounded-sm transition-[width] duration-700" style="width:${pct}%; background:${barColor}; box-shadow: 0 0 8px ${barColor}80;"></div>
+            </div>
+            <div class="mt-1 flex justify-between text-[0.7rem] text-dim">
+              <span>${formatMoney(p.earned)}</span>
+              ${p.target > 0 ? `<span>TARGET: ${formatMoney(p.target)}</span>` : '<span>WILD CARD</span>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+      list.querySelectorAll('[data-play]').forEach(el => {
+        el.addEventListener('click', () => togglePlayStatus(el.getAttribute('data-play')));
+      });
+      document.getElementById('activePlays').textContent = PLAYS.filter(p => p.status === 'active').length;
+    }
+
+    function renderLog() {
+      const list = document.getElementById('logList');
+      const entries = [...logEntries].reverse().slice(0, 50);
+      const html = entries.map(e => {
+        if (e.isSystem) {
+          return `
+            <div class="flex gap-3 border-b border-white/[0.04] py-2 text-[0.78rem]">
+              <span class="shrink-0 whitespace-nowrap text-dim">${escapeHtml(e.time)}</span>
+              <span class="text-gold">${escapeHtml(e.msg)}</span>
+            </div>
+          `;
+        }
+        return `
+          <div class="flex gap-3 border-b border-white/[0.04] py-2 text-[0.78rem]">
+            <span class="shrink-0 whitespace-nowrap text-dim">${escapeHtml(e.time)}</span>
+            <span class="text-ink"><span class="text-gold">${escapeHtml(e.member)}</span> logged <span class="text-neon">${formatMoney(e.amount)}</span> via ${escapeHtml(e.play)}${e.note ? ' — ' + escapeHtml(e.note) : ''}</span>
+          </div>
+        `;
+      }).join('');
+      list.innerHTML = html || `
+        <div class="flex gap-3 border-b border-white/[0.04] py-2 text-[0.78rem]">
+          <span class="shrink-0 whitespace-nowrap text-dim">--:--:--</span>
+          <span class="text-ink">War room initialized. Let's get it. 🔥</span>
+        </div>
+      `;
+    }
+
+    function tickNumber(el, from, to, dur = 700) {
+      const start = performance.now();
+      function step(now) {
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const v = from + (to - from) * eased;
+        el.textContent = formatMoney(v);
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function updateTotal(skipAnim = false) {
+      const prev = total;
+      total = MEMBERS.reduce((s, m) => s + m.earned, 0);
+      const pct = (total / GOAL) * 100;
+      const totalEl = document.getElementById('totalDisplay');
+      if (skipAnim || prev === total) {
+        totalEl.textContent = formatMoney(total);
+      } else {
+        tickNumber(totalEl, lastDisplayTotal, total, 700);
+      }
+      lastDisplayTotal = total;
+      document.getElementById('progressBar').style.width = Math.min(100, pct) + '%';
+      document.getElementById('progressPct').textContent = pct.toFixed(4) + '% TO GOAL';
+      document.getElementById('remaining').textContent = formatMoney(Math.max(0, GOAL - total));
+      const hoursLeft = timeLeft / 3600;
+      const needed = hoursLeft > 0 ? (GOAL - total) / hoursLeft : 0;
+      document.getElementById('perHour').textContent = formatMoney(Math.max(0, needed));
+
+      const milestones = [10000, 50000, 100000, 250000, 500000, 750000, 1000000];
+      for (const m of milestones) if (prev < m && total >= m) flashMilestone(m);
+    }
+
+    function flashMilestone(amount) {
+      const flash = document.getElementById('flash');
+      flash.classList.remove('opacity-0');
+      flash.classList.add('opacity-100');
+      setTimeout(() => { flash.classList.add('opacity-0'); flash.classList.remove('opacity-100'); }, 600);
+      const t = document.getElementById('totalDisplay');
+      t.classList.add('animate-celebrate');
+      setTimeout(() => t.classList.remove('animate-celebrate'), 700);
+      if (amount >= 1_000_000) launchConfetti();
+      addSystemLog(`🎉 MILESTONE HIT: ${formatMoney(amount)}!`);
+    }
+
+    function addSystemLog(msg) {
+      logEntries.push({ time: nowStr(), isSystem: true, msg });
+      renderLog();
+      save();
+    }
+
+    function launchConfetti() {
+      const colors = ['#FFD700', '#00FF88', '#FF8C00', '#A78BFA', '#FB923C', '#00CFFF'];
+      for (let i = 0; i < 100; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.top = '-20px';
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDelay = Math.random() * 1 + 's';
+        el.style.transform = `rotate(${Math.random() * 360}deg)`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+    }
+
+    // ---------- timer ----------
+    function startTimer() {
+      if (timerRunning) return;
+      timerRunning = true;
+      timerInterval = setInterval(() => {
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          document.getElementById('timerDisplay').textContent = '00:00:00';
+          addSystemLog('⏱ 24 HOURS COMPLETE. FINAL TALLY LOCKED.');
+          return;
+        }
+        timeLeft--;
+        const el = document.getElementById('timerDisplay');
+        el.textContent = formatTime(timeLeft);
+        if (timeLeft < 3600) {
+          el.classList.remove('text-neon');
+          el.classList.add('text-danger', 'animate-blink');
+          el.style.textShadow = '0 0 12px rgba(255,59,59,0.6)';
+        }
+        if (timeLeft % 5 === 0) save();
+        // recalc per-hour even with no new revenue
+        const hoursLeft = timeLeft / 3600;
+        const needed = hoursLeft > 0 ? (GOAL - total) / hoursLeft : 0;
+        document.getElementById('perHour').textContent = formatMoney(Math.max(0, needed));
+      }, 1000);
+    }
+    function pauseTimer() { clearInterval(timerInterval); timerRunning = false; save(); }
+    function resetTimer() {
+      pauseTimer();
+      timeLeft = DURATION;
+      const el = document.getElementById('timerDisplay');
+      el.textContent = formatTime(timeLeft);
+      el.classList.remove('text-danger', 'animate-blink');
+      el.classList.add('text-neon');
+      el.style.textShadow = '0 0 12px rgba(0,255,136,0.5)';
+      save();
+    }
+
+    // ---------- modal ----------
+    function openModal(memberId) {
+      const memberSel = document.getElementById('modalMember');
+      const playSel = document.getElementById('modalPlay');
+      memberSel.innerHTML = MEMBERS.map(m => `<option value="${m.id}" ${m.id === memberId ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('');
+      playSel.innerHTML = PLAYS.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+      document.getElementById('modalAmount').value = '';
+      document.getElementById('modalNote').value = '';
+      const modal = document.getElementById('modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('modalAmount').focus(), 50);
+    }
+    function closeModal() {
+      const modal = document.getElementById('modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    function confirmLog() {
+      const memberId = document.getElementById('modalMember').value;
+      const playId = document.getElementById('modalPlay').value;
+      const amount = parseFloat(document.getElementById('modalAmount').value) || 0;
+      const note = document.getElementById('modalNote').value;
+      if (amount <= 0) { document.getElementById('modalAmount').focus(); return; }
+      const member = MEMBERS.find(m => m.id === memberId);
+      const play = PLAYS.find(p => p.id === playId);
+      if (!member || !play) return;
+      member.earned += amount;
+      play.earned += amount;
+      if (play.status === 'pending') play.status = 'active';
+      logEntries.push({ time: nowStr(), member: member.name.split(' ')[0], amount, play: play.name, note });
+      renderMembers();
+      renderPlays();
+      renderLog();
+      updateTotal();
+      save();
+      closeModal();
+    }
+
+    function togglePlayStatus(id) {
+      const p = PLAYS.find(x => x.id === id);
+      if (!p) return;
+      const order = ['pending', 'active', 'dead'];
+      p.status = order[(order.indexOf(p.status) + 1) % order.length];
+      renderPlays();
+      save();
+    }
+
+    // ---------- wiring ----------
+    document.getElementById('btnStart').addEventListener('click', startTimer);
+    document.getElementById('btnPause').addEventListener('click', pauseTimer);
+    document.getElementById('btnReset').addEventListener('click', () => {
+      if (confirm('Reset the 24h timer?')) resetTimer();
+    });
+    document.getElementById('btnCancel').addEventListener('click', closeModal);
+    document.getElementById('btnConfirm').addEventListener('click', confirmLog);
+    document.getElementById('modal').addEventListener('click', function (e) {
+      if (e.target === this) closeModal();
+    });
+    document.getElementById('modalAmount').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') confirmLog();
+    });
+    document.getElementById('modalNote').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') confirmLog();
+    });
+    document.addEventListener('keydown', (e) => {
+      const modalOpen = !document.getElementById('modal').classList.contains('hidden');
+      if (e.key === 'Escape') { closeModal(); return; }
+      if (modalOpen) return;
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (e.key === 'l' || e.key === 'L') { e.preventDefault(); openModal(MEMBERS[0].id); }
+      if (e.key === ' ') { e.preventDefault(); timerRunning ? pauseTimer() : startTimer(); }
+    });
+
+    // INIT
+    load();
+    renderMembers();
+    renderPlays();
+    renderLog();
+    document.getElementById('timerDisplay').textContent = formatTime(timeLeft);
+    updateTotal(true);
+    lastDisplayTotal = total;
+  })();
+</script>
