@@ -189,6 +189,7 @@ import Layout from '../layouts/Layout.astro';
     let timeLeft = DURATION;
     let timerInterval = null;
     let timerRunning = false;
+    let wasRunning = false;
     let lastDisplayTotal = 0;
 
     // ---------- persistence ----------
@@ -211,7 +212,21 @@ import Layout from '../layouts/Layout.astro';
         if (s.plays)   s.plays.forEach(sp =>   { const p = PLAYS.find(x => x.id === sp.id);   if (p) { p.earned = sp.earned || 0; p.status = sp.status || 'pending'; } });
         if (Array.isArray(s.log)) logEntries = s.log;
         if (typeof s.timeLeft === 'number') timeLeft = s.timeLeft;
+        if (s.timerRunning) wasRunning = true;
       } catch (e) {}
+    }
+
+    function applyTimerStyling() {
+      const el = document.getElementById('timerDisplay');
+      if (timeLeft < 3600) {
+        el.classList.remove('text-neon');
+        el.classList.add('text-danger', 'animate-blink');
+        el.style.textShadow = '0 0 12px rgba(255,59,59,0.6)';
+      } else {
+        el.classList.remove('text-danger', 'animate-blink');
+        el.classList.add('text-neon');
+        el.style.textShadow = '0 0 12px rgba(0,255,136,0.5)';
+      }
     }
 
     // ---------- formatting ----------
@@ -397,13 +412,8 @@ import Layout from '../layouts/Layout.astro';
           return;
         }
         timeLeft--;
-        const el = document.getElementById('timerDisplay');
-        el.textContent = formatTime(timeLeft);
-        if (timeLeft < 3600) {
-          el.classList.remove('text-neon');
-          el.classList.add('text-danger', 'animate-blink');
-          el.style.textShadow = '0 0 12px rgba(255,59,59,0.6)';
-        }
+        document.getElementById('timerDisplay').textContent = formatTime(timeLeft);
+        if (timeLeft === 3599) applyTimerStyling();
         if (timeLeft % 5 === 0) save();
         // recalc per-hour even with no new revenue
         const hoursLeft = timeLeft / 3600;
@@ -415,11 +425,8 @@ import Layout from '../layouts/Layout.astro';
     function resetTimer() {
       pauseTimer();
       timeLeft = DURATION;
-      const el = document.getElementById('timerDisplay');
-      el.textContent = formatTime(timeLeft);
-      el.classList.remove('text-danger', 'animate-blink');
-      el.classList.add('text-neon');
-      el.style.textShadow = '0 0 12px rgba(0,255,136,0.5)';
+      document.getElementById('timerDisplay').textContent = formatTime(timeLeft);
+      applyTimerStyling();
       save();
     }
 
@@ -504,7 +511,9 @@ import Layout from '../layouts/Layout.astro';
     renderPlays();
     renderLog();
     document.getElementById('timerDisplay').textContent = formatTime(timeLeft);
+    applyTimerStyling();
     updateTotal(true);
     lastDisplayTotal = total;
+    if (wasRunning && timeLeft > 0) startTimer();
   })();
 </script>
